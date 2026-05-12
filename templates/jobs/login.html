@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  :root {
+    --navy: #0f172a;
+    --blue: #1a73e8;
+    --blue-light: #60a5fa;
+  }
+  .hero-auth {
+    background: linear-gradient(135deg, #0f172a 0%, #1b2d42 100%);
+    padding: 3rem 1rem 4.5rem;
+    text-align: center;
+    color: #fff;
+  }
+  .hero-auth h1 { font-size: 2rem; font-weight: 700; }
+  .hero-auth h1 span { color: var(--blue-light); }
+  .hero-auth p { color: #94a3b8; margin-top: 0.4rem; font-size: 0.92rem; }
+
+  .auth-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.10);
+    padding: 2.2rem 2.4rem;
+    width: 100%;
+    max-width: 420px;
+    margin: -2.5rem auto 3rem;
+  }
+  .auth-card h2 { font-size: 1.2rem; font-weight: 700; color: var(--navy); }
+  .auth-card .sub { font-size: 0.83rem; color: #64748b; margin-bottom: 1.5rem; }
+
+  .form-label { font-size: 0.83rem; font-weight: 600; color: #374151; margin-bottom: 0.3rem; }
+  .form-control {
+    border: 1.5px solid #d1d5db; border-radius: 8px;
+    padding: 0.6rem 0.9rem; font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .form-control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,115,232,0.12); }
+  .input-group-text {
+    background: #f8fafc; border: 1.5px solid #d1d5db;
+    border-right: none; border-radius: 8px 0 0 8px; color: #64748b;
+  }
+  .input-group .form-control { border-left: none; border-radius: 0 8px 8px 0; }
+  .toggle-pw {
+    background: #f8fafc; border: 1.5px solid #d1d5db;
+    border-left: none; border-radius: 0 8px 8px 0;
+    cursor: pointer; padding: 0 0.8rem; color: #64748b;
+  }
+  .toggle-pw:hover { color: var(--navy); }
+
+  .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; margin: 0.8rem 0 1.3rem; }
+  .meta-row a { color: var(--blue); text-decoration: none; }
+  .meta-row a:hover { text-decoration: underline; }
+
+  .btn-auth {
+    width: 100%; background: var(--blue); color: #fff;
+    border: none; border-radius: 8px; padding: 0.65rem;
+    font-size: 0.95rem; font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-auth:hover { background: #1558b0; color: #fff; }
+  .btn-auth:active { transform: scale(0.98); }
+
+  .divider { display: flex; align-items: center; gap: 0.75rem; color: #94a3b8; font-size: 0.78rem; margin: 1.2rem 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+  .switch-row { text-align: center; font-size: 0.84rem; color: #64748b; }
+  .switch-row a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .switch-row a:hover { text-decoration: underline; }
+</style>
+
+<div class="hero-auth">
+  <h1>Welcome <span>Back</span></h1>
+  <p>Sign in to apply for jobs and track your applications</p>
+</div>
+
+<div class="auth-card">
+  <h2>Sign in to your account</h2>
+  <p class="sub">Enter your credentials to continue</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-danger py-2 mb-3" style="font-size:0.84rem; border-radius:8px;">
+        <i class="bi bi-exclamation-circle me-1"></i>{{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" action="{% url 'login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <!-- Username -->
+    <div class="mb-3">
+      <label class="form-label" for="id_username">Username</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-person"></i></span>
+        <input type="text" class="form-control" id="id_username" name="username"
+               placeholder="Your username" autocomplete="username" required
+               value="{{ form.username.value|default:'' }}">
+      </div>
+      {% if form.username.errors %}
+        <div class="text-danger mt-1" style="font-size:0.8rem;">{{ form.username.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Password -->
+    <div class="mb-1">
+      <label class="form-label" for="id_password">Password</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+        <input type="password" class="form-control" id="id_password" name="password"
+               placeholder="Your password" autocomplete="current-password" required>
+        <button type="button" class="toggle-pw" id="togglePw" aria-label="Show/hide password">
+          <i class="bi bi-eye" id="eyeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+        <label class="form-check-label" for="remember" style="font-size:0.82rem;">Remember me</label>
+      </div>
+      <a href="#">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="btn-auth">
+      <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+    </button>
+  </form>
+
+  <div class="divider">or</div>
+  <div class="switch-row">
+    Don't have an account? <a href="{% url 'register' %}">Register here →</a>
+  </div>
+</div>
+
+<script>
+  const pw = document.getElementById('id_password');
+  const eye = document.getElementById('eyeIcon');
+  document.getElementById('togglePw').addEventListener('click', () => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    eye.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+  });
+</script>
+
+{% endblock %}

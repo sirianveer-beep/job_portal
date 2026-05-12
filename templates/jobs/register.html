@@ -1,0 +1,122 @@
+{% extends 'jobs/base.html' %}
+{% block content %}
+
+<style>
+  :root { --navy: #0f172a; --blue: #1a73e8; --blue-light: #60a5fa; }
+  .hero-auth {
+    background: linear-gradient(135deg, #0f172a 0%, #1b2d42 100%);
+    padding: 3rem 1rem 4.5rem;
+    text-align: center; color: #fff;
+  }
+  .hero-auth h1 { font-size: 2rem; font-weight: 700; }
+  .hero-auth h1 span { color: var(--blue-light); }
+  .hero-auth p { color: #94a3b8; margin-top: 0.4rem; font-size: 0.92rem; }
+
+  .auth-card {
+    background: #fff; border-radius: 14px;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.10);
+    padding: 2.2rem 2.4rem;
+    width: 100%; max-width: 440px;
+    margin: -2.5rem auto 3rem;
+  }
+  .auth-card h2 { font-size: 1.2rem; font-weight: 700; color: var(--navy); }
+  .auth-card .sub { font-size: 0.83rem; color: #64748b; margin-bottom: 1.5rem; }
+
+  .form-label { font-size: 0.83rem; font-weight: 600; color: #374151; margin-bottom: 0.3rem; }
+  .form-control {
+    border: 1.5px solid #d1d5db; border-radius: 8px;
+    padding: 0.6rem 0.9rem; font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .form-control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,115,232,0.12); }
+  .input-group-text {
+    background: #f8fafc; border: 1.5px solid #d1d5db;
+    border-right: none; border-radius: 8px 0 0 8px; color: #64748b;
+  }
+  .input-group .form-control { border-left: none; border-radius: 0 8px 8px 0; }
+
+  .field-help { font-size: 0.75rem; color: #94a3b8; margin-top: 3px; }
+  .field-error { font-size: 0.78rem; color: #dc2626; margin-top: 3px; }
+
+  .btn-auth {
+    width: 100%; background: var(--blue); color: #fff;
+    border: none; border-radius: 8px; padding: 0.65rem;
+    font-size: 0.95rem; font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-auth:hover { background: #1558b0; color: #fff; }
+  .btn-auth:active { transform: scale(0.98); }
+
+  .divider { display: flex; align-items: center; gap: 0.75rem; color: #94a3b8; font-size: 0.78rem; margin: 1.2rem 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+  .switch-row { text-align: center; font-size: 0.84rem; color: #64748b; }
+  .switch-row a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .switch-row a:hover { text-decoration: underline; }
+</style>
+
+<div class="hero-auth">
+  <h1>Create Your <span>Account</span></h1>
+  <p>Join thousands of job seekers on JobPortal</p>
+</div>
+
+<div class="auth-card">
+  <h2>Register</h2>
+  <p class="sub">Fill in the details below to get started</p>
+
+  <form method="POST" action="{% url 'register' %}">
+    {% csrf_token %}
+
+    <!-- Username -->
+    <div class="mb-3">
+      <label class="form-label" for="id_username">Username</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-person"></i></span>
+        <input type="text" class="form-control" id="id_username" name="username"
+               placeholder="Choose a username" autocomplete="username" required
+               value="{{ form.username.value|default:'' }}">
+      </div>
+      {% if form.username.errors %}
+        <div class="field-error">{{ form.username.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Password 1 -->
+    <div class="mb-3">
+      <label class="form-label" for="id_password1">Password</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+        <input type="password" class="form-control" id="id_password1" name="password1"
+               placeholder="Create a password" autocomplete="new-password" required>
+      </div>
+      <div class="field-help">Min 8 characters. Can't be entirely numeric.</div>
+      {% if form.password1.errors %}
+        <div class="field-error">{{ form.password1.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Password 2 -->
+    <div class="mb-3">
+      <label class="form-label" for="id_password2">Confirm Password</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+        <input type="password" class="form-control" id="id_password2" name="password2"
+               placeholder="Repeat your password" autocomplete="new-password" required>
+      </div>
+      {% if form.password2.errors %}
+        <div class="field-error">{{ form.password2.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn-auth">
+      <i class="bi bi-person-check me-1"></i> Create Account
+    </button>
+  </form>
+
+  <div class="divider">or</div>
+  <div class="switch-row">
+    Already have an account? <a href="{% url 'login' %}">Sign in →</a>
+  </div>
+</div>
+
+{% endblock %}
